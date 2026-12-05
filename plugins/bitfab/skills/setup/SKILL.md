@@ -639,7 +639,7 @@ Set up the **Postgres sandbox** (per-trace database snapshots for replay) so the
 
 **Capture is automatic in current SDKs, there is nothing to turn on.** Eligible root traces captured by an SDK version with always-on snapshot references pin the wall-clock instant they ran (no client config required), so those traces can later be replayed against their historical DB state, subject to replication lag. Older traces without a snapshot reference use the normal database path. Setup is therefore just two pieces:
 1. **Connect the database once** in the Bitfab dashboard, on the **Sandboxes** page under **Postgres sandbox**. The source database can be **any Postgres**: Bitfab provisions a branchable managed copy from it. A one-time, dashboard-side step that applies to the whole organization.
-2. **Wire replay** to read the per-trace branch URL: turn the Postgres sandbox on in the replay call (`sandboxModes: { postgres: true }` in TypeScript, `sandbox_modes={"postgres": True}` in Python, `db_branch: true` in Ruby) and, inside the replayed function, connect using the sandbox's URL instead of your live `DATABASE_URL`.
+2. **Wire replay** to read the per-trace branch URL: turn the Postgres sandbox on in the replay call (`sandboxes: { postgres: true }` in TypeScript, `sandboxes={"postgres": True}` in Python, `db_branch: true` in Ruby) and, inside the replayed function, connect using the sandbox's URL instead of your live `DATABASE_URL`.
 
 **Source of truth:** read https://docs.bitfab.ai/db-branching.md (the end-to-end, per-language setup) and your SDK's reference (`/reference/typescript.md`, `/reference/python.md`, `/reference/ruby.md`) for the exact `replay` / branch-accessor signatures before editing any code. The replay option and the accessor names differ per SDK, do not improvise from memory.
 
@@ -670,26 +670,26 @@ Set up the **Postgres sandbox** (per-trace database snapshots for replay) so the
    When the status is `checking`, wait ~15 seconds before calling the tool again, do not hammer it. When it is `none` or `failed`, the user hasn't finished connecting (or it errored); re-surface the Sandboxes URL, give them a moment, then re-check. Only proceed once it reports `connected`.
 4. Update the replay registry module(s) from step 1 so the replayed function connects to the per-trace branch. Ground every edit in https://docs.bitfab.ai/db-branching.md and your SDK's `replay` / branch-accessor reference, fetch the page for the project's language first; the replay option and the accessor names differ per SDK.
 
-   1. **Turn the Postgres sandbox on** in the replay call. That branches with the mirror's own sizing. Use the form for the project's language. TypeScript and Python need SDK 0.82.5 or later for the forms below; on an older SDK run `$bitfab:update` first. To tune the branch's compute or warm-up SQL, pass `postgresSandbox({ minCu, maxCu, warmupSql })` (TypeScript) or `postgres_sandbox(min_cu=..., max_cu=..., warmup_sql=...)` (Python) in `sandboxes` instead of the mode. The older `dbBranch` / `db_branch` option is deprecated in TypeScript and Python, and the replay command's `--db-branch` and `--no-db-branch` flags are removed there:
+   1. **Turn the Postgres sandbox on** in the replay call. That branches with the mirror's own sizing. Use the form for the project's language. The forms below need TypeScript or Python SDK 0.83.1 or later; on an older SDK run `$bitfab:update` first. To tune the branch's compute or warm-up SQL, pass `postgresSandbox({ minCu, maxCu, warmupSql })` (TypeScript) or `postgres_sandbox(min_cu=..., max_cu=..., warmup_sql=...)` (Python) in `sandboxes` instead of the mode. The older `dbBranch` / `db_branch` option is deprecated in TypeScript and Python, and the replay command's `--db-branch` and `--no-db-branch` flags are removed there:
 
-   **TypeScript**: `sandboxModes` on the replay options:
+   **TypeScript**: `sandboxes` on the replay options:
 
    ```ts
    const result = await client.replay("my-function", myInstrumentedFn, {
      limit: 10,
-     sandboxModes: { postgres: true },
+     sandboxes: { postgres: true },
      experimentGroupId: randomUUID(),
      experimentGroupName: "Database branch check",
    })
    ```
 
-   **Python**: `sandbox_modes=`:
+   **Python**: `sandboxes=`:
 
    ```python
    result = client.replay(
        my_instrumented_fn,
        limit=10,
-       sandbox_modes={"postgres": True},
+       sandboxes={"postgres": True},
        experiment_group_id=str(uuid.uuid4()),
        experiment_group_name="Database branch check",
    )
