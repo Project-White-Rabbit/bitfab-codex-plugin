@@ -1,6 +1,6 @@
 # Bitfab Codex Plugin
 
-Bitfab LLM evaluation tools for [OpenAI Codex CLI](https://github.com/openai/codex): trace inspection, grader management, and SDK setup via MCP, plus the `bitfab-setup` skill.
+Bitfab LLM evaluation tools for [OpenAI Codex CLI](https://github.com/openai/codex): trace inspection, grader management, and SDK setup via MCP, plus the `bitfab:update` skill.
 
 **Requires Codex CLI `rust-v0.121.0` or later.**
 
@@ -31,7 +31,7 @@ codex plugin marketplace remove bitfab
 
 ### Authenticate
 
-Inside Codex, run the `bitfab-setup` skill - handles the browser OAuth flow and stores the API key at `~/.config/bitfab/credentials.json`.
+Run `npx bitfab login`. It opens your browser to sign in and stores the API key at `~/.config/bitfab/credentials.json`.
 
 ## Architecture
 

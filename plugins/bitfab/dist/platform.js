@@ -1,7 +1,6 @@
 export const platform = {
     authPath: "codex",
-    loginHint: "$bitfab:setup login",
-    setupHint: "$bitfab:setup",
+    loginHint: "npx bitfab login",
     updateHint: "codex plugin marketplace upgrade bitfab",
     repo: "Project-White-Rabbit/bitfab-codex-plugin",
     remotePackageJsonPath: "plugins/bitfab/package.json",

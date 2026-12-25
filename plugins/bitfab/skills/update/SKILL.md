@@ -31,7 +31,7 @@ Read `$ARGUMENTS` first. If its first token is exactly one of the mode names bel
 
 ## Setup
 
-0. Codex does not inject a plugin-root env var. Resolve it first (same block used by `setup`):
+0. Codex does not inject a plugin-root env var. Resolve it first (the block below finds it):
 
    ```bash
    if [ -z "$BITFAB_PLUGIN_DIR" ]; then
@@ -87,7 +87,7 @@ Read `$ARGUMENTS` first. If its first token is exactly one of the mode names bel
 
    If there are **no lines** inside `<bitfab-sdk-status>`, the programmatic check found no SDK, but don't stop yet, run step 2 first. After that step, distinguish two cases:
 
-   - **No SDK anywhere** (no lines AND step 2 found no imports): the project isn't instrumented yet. Tell the user the Bitfab SDK isn't installed and suggest running `$bitfab:setup` to instrument the project. Stop.
+   - **No SDK anywhere** (no lines AND step 2 found no imports): the project isn't instrumented yet. Tell the user the Bitfab SDK isn't installed and offer to instrument the project by following https://docs.bitfab.ai/setup.md. Stop.
    - **SDKs present and current** (every entry has `updateAvailable: false` AND step 2 finds no extras): tell the user their SDKs are up to date and stop.
 
    **Note on Codex's seatbelt sandbox:** by default Codex blocks all outbound network (including localhost). If `latestSource` is `"baked"` and `remoteCheckFailed` is `true` for every entry, the registry lookup was likely blocked by the sandbox. Point the user at the [macOS network-access issue](https://github.com/openai/codex/issues/10390) and suggest launching Codex with `--sandbox danger-full-access` to get live registry data. In the meantime step 3's fallback commands give accurate results as long as the user's shell itself has network access.
