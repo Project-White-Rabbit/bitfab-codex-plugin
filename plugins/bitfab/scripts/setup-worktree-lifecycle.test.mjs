@@ -248,9 +248,11 @@ describe("setup-worktree lifecycle", () => {
       path.join(REPO_ROOT, ".superset", "config.json"),
       "utf8",
     )
-    const claude = fs.readFileSync(
-      path.join(REPO_ROOT, ".claude", "settings.json"),
-      "utf8",
+    const claude = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, ".claude", "settings.json"), "utf8"),
+    )
+    const claudeCommands = claude.hooks.SessionStart.flatMap((group) =>
+      group.hooks.map((hook) => hook.command),
     )
     const codex = fs.readFileSync(
       path.join(
@@ -263,7 +265,12 @@ describe("setup-worktree lifecycle", () => {
     )
 
     expect(superset).toContain("setup-worktree.sh --create")
-    expect(claude).toContain("setup-worktree.sh --session")
+    expect(claudeCommands).toContain(
+      'bash "$CLAUDE_PROJECT_DIR/scripts/setup-worktree.sh" --session "$CLAUDE_PROJECT_DIR"',
+    )
+    for (const command of claudeCommands) {
+      expect(command).toContain('"$CLAUDE_PROJECT_DIR/')
+    }
     expect(codex).toContain('setup-worktree.sh" --session')
   })
 })
